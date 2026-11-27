@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "tPR1cGrxzoM=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\nacis\\source\\repos\\VideoExtractor\\VideoExtractor\\VideoExtractor.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\nacis\\.nuget\\packages\\microsoft-windowsapicodepack-core\\1.1.5\\microsoft-windowsapicodepack-core.1.1.5.nupkg.sha512",
+    "C:\\Users\\nacis\\.nuget\\packages\\microsoft-windowsapicodepack-shell\\1.1.5\\microsoft-windowsapicodepack-shell.1.1.5.nupkg.sha512"
+  ],
+  "logs": []
+}
