@@ -149,12 +149,29 @@ namespace VideoExtractor.Services
                         duration = seconds;
                 }
 
+                long? fileSizeBytes = null;
+                bool isApproximateSize = false;
+
+                if (root.TryGetProperty("filesize", out var fileSizeElement) &&
+                    fileSizeElement.TryGetInt64(out long exactSize))
+                {
+                    fileSizeBytes = exactSize;
+                }
+                else if (root.TryGetProperty("filesize_approx", out var approximateElement) &&
+                         approximateElement.TryGetInt64(out long approximateSize))
+                {
+                    fileSizeBytes = approximateSize;
+                    isApproximateSize = true;
+                }
+
                 return new VideoInfo(
                     title,
                     videoUrl,
                     duration,
                     thumbnail,
-                    extractor
+                    extractor,
+                    fileSizeBytes,
+                    isApproximateSize
                 );
             }
             catch (JsonException)
@@ -313,7 +330,7 @@ namespace VideoExtractor.Services
         "--newline",
         "--progress",
         "--progress-template",
-        "download:PROGRESS:%(progress._percent_str)s|%(progress._downloaded_bytes)s|%(progress._total_bytes_estimate)s|%(progress._speed_str)s",
+        "download:PROGRESS:%(progress._percent_str)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress._speed_str)s",
         "--ffmpeg-location",
         Path.GetDirectoryName(_ffmpegPath)!,
         "-o",
@@ -380,11 +397,13 @@ namespace VideoExtractor.Services
     }
 
     // Information returned when inspecting a video.
-    public sealed record VideoInfo(
-        string Title,
-        string Url,
-        double? DurationSeconds,
-        string? Thumbnail,
-        string Extractor
-    );
+            public sealed record VideoInfo(
+            string Title,
+            string Url,
+            double? DurationSeconds,
+            string? Thumbnail,
+            string Extractor,
+            long? FileSizeBytes = null,
+            bool IsApproximateSize = false
+        );
 }

@@ -152,14 +152,13 @@
 			</MenuItem>
 
 			<MenuItem Header="_Downloads">
-				<MenuItem Header="_Start"/>
-				<MenuItem Header="S_top"/>
+				<MenuItem Header="_Start all"
+						  Click="StartDownloadsButton_Click"/>
+				<MenuItem Header="S_top all"
+						  Click="StopDownloadsButton_Click"/>
 				<Separator/>
-				<MenuItem Header="_Clear completed"/>
-			</MenuItem>
-
-			<MenuItem Header="_Options">
-				<MenuItem Header="_Settings"/>
+				<MenuItem Header="_Clear completed"
+						  Click="ClearCompletedButton_Click"/>
 			</MenuItem>
 
 			<MenuItem Header="_Help">
@@ -198,10 +197,13 @@
 					</Grid.ColumnDefinitions>
 
 					<TextBox x:Name="UrlTextBox"
-                             Grid.Column="0"
-                             Style="{StaticResource ClassicTextBox}"
-                             Text="Paste video URL here..."
-                             Height="27"/>
+					 Grid.Column="0"
+					 Style="{StaticResource ClassicTextBox}"
+					 Text="Paste video URL here..."
+					 Foreground="Gray"
+					 Height="27"
+					 GotFocus="UrlTextBox_GotFocus"
+					 LostFocus="UrlTextBox_LostFocus"/>
 
 					<Button x:Name="InspectButton"
                             Grid.Column="1"
@@ -214,202 +216,241 @@
 				</Grid>
 			</GroupBox>
 
-			<!-- Download queue -->
-			<GroupBox Grid.Row="1"
-                      Grid.Column="0"
-                      Header="Download queue"
-                      Foreground="Black"
-                      BorderBrush="#808080"
-                      Margin="0,0,10,0"
-                      Padding="7">
+			<!-- Left column: Download queue and controls -->
+			<Grid Grid.Row="1"
+                  Grid.Column="0"
+                  Margin="0,0,10,0">
 
-				<Grid>
-					<Grid.RowDefinitions>
-						<RowDefinition Height="Auto"/>
-						<RowDefinition Height="*"/>
-						<RowDefinition Height="Auto"/>
-						<RowDefinition Height="Auto"/>
-					</Grid.RowDefinitions>
+				<Grid.RowDefinitions>
+					<RowDefinition Height="*"/>
+					<RowDefinition Height="Auto"/>
+				</Grid.RowDefinitions>
 
-					<Border Grid.Row="0"
-                            Background="#C0C0C0"
-                            BorderBrush="#808080"
-                            BorderThickness="1"
-                            Padding="5">
+				<!-- Download queue -->
+				<GroupBox Grid.Row="0"
+                          Header="Download queue"
+                          Foreground="Black"
+                          BorderBrush="#808080"
+                          Padding="7">
 
-						<Grid Grid.Row="0" Margin="5,3">
-							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="*"/>
-								<ColumnDefinition Width="100"/>
-								<ColumnDefinition Width="100"/>
-								<ColumnDefinition Width="110"/>
-							</Grid.ColumnDefinitions>
+					<Grid>
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto"/>
+							<RowDefinition Height="*"/>
+							<RowDefinition Height="Auto"/>
+							<RowDefinition Height="Auto"/>
+						</Grid.RowDefinitions>
 
-							<TextBlock Text="File name"
-                                       FontWeight="Bold"/>
+						<Border Grid.Row="0"
+                                Background="#C0C0C0"
+                                BorderBrush="#808080"
+                                BorderThickness="1"
+                                Padding="5">
 
-							<TextBlock Grid.Column="1"
-                                       Text="Format"
-                                       FontWeight="Bold"/>
+							<Grid Grid.Row="0" Margin="5,3">
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="*"/>
+									<ColumnDefinition Width="100"/>
+									<ColumnDefinition Width="100"/>
+									<ColumnDefinition Width="110"/>
+								</Grid.ColumnDefinitions>
 
-							<TextBlock Grid.Column="2"
-                                       Text="Status"
-                                       FontWeight="Bold"/>
+								<TextBlock Text="File name"
+                                           FontWeight="Bold"/>
 
-							<TextBlock Grid.Column="3"
-                                       Text="Size"
-                                       FontWeight="Bold"/>
+								<TextBlock Grid.Column="1"
+                                           Text="Format"
+                                           FontWeight="Bold"/>
+
+								<TextBlock Grid.Column="2"
+                                           Text="Status"
+                                           FontWeight="Bold"/>
+
+								<TextBlock Grid.Column="3"
+                                           Text="Size"
+                                           FontWeight="Bold"/>
+							</Grid>
+						</Border>
+
+						<Border Grid.Row="1"
+                                Background="White"
+                                BorderBrush="#808080"
+                                BorderThickness="1,0,1,1">
+
+							<Grid>
+
+								<ListView x:Name="DownloadQueueListView"
+                                          Background="White"
+                                          BorderThickness="0"
+                                          ItemsSource="{Binding Downloads}"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                          SelectionMode="Single"
+                                          SelectionChanged="DownloadQueueListView_SelectionChanged">
+
+									<ListView.ItemContainerStyle>
+										<Style TargetType="ListViewItem">
+											<Setter Property="Padding" Value="3"/>
+											<Setter Property="BorderThickness" Value="0"/>
+											<Setter Property="HorizontalContentAlignment"
+                                                    Value="Stretch"/>
+										</Style>
+									</ListView.ItemContainerStyle>
+
+									<ListView.ItemTemplate>
+
+										<DataTemplate>
+											<Grid Margin="2,4">
+												<Grid.ColumnDefinitions>
+													<ColumnDefinition Width="*"/>
+													<ColumnDefinition Width="75"/>
+													<ColumnDefinition Width="100"/>
+													<ColumnDefinition Width="110"/>
+												</Grid.ColumnDefinitions>
+
+												<Grid.RowDefinitions>
+													<RowDefinition Height="Auto"/>
+													<RowDefinition Height="Auto"/>
+												</Grid.RowDefinitions>
+
+												<!-- File name -->
+												<TextBlock Text="{Binding Title}"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"/>
+
+												<!-- Format -->
+												<TextBlock Grid.Column="1"
+                                                           Text="{Binding Format}"
+                                                           VerticalAlignment="Center"/>
+
+												<!-- Status -->
+												<TextBlock Grid.Column="2"
+                                                           Text="{Binding Status}"
+                                                           VerticalAlignment="Center"/>
+
+												<!-- Size -->
+												<TextBlock Grid.Column="3"
+                                                           Text="{Binding Size}"
+                                                           VerticalAlignment="Center"/>
+
+												<!-- Progress bar -->
+												<ProgressBar Grid.Row="1"
+                                                             Grid.Column="0"
+                                                             Grid.ColumnSpan="3"
+                                                             Height="9"
+                                                             Margin="0,5,10,0"
+                                                             Minimum="0"
+                                                             Maximum="100"
+                                                             Value="{Binding Progress}"/>
+
+												<!-- Download speed -->
+												<TextBlock Grid.Row="1"
+                                                           Grid.Column="3"
+                                                           Text="{Binding Speed}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,3,0,0"
+                                                           FontSize="11"/>
+											</Grid>
+										</DataTemplate>
+
+									</ListView.ItemTemplate>
+
+								</ListView>
+
+								<TextBlock x:Name="EmptyQueueText"
+                                           Text="No downloads in queue."
+                                           Foreground="#555555"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False"/>
+
+							</Grid>
+						</Border>
+
+						<!-- Download details -->
+						<Border Grid.Row="2"
+								Background="#FFFFE1"
+								BorderBrush="#808080"
+								BorderThickness="1"
+								Padding="6"
+								Margin="2,6,2,0">
+
+							<StackPanel>
+								<TextBlock x:Name="DownloadDetailsTitle"
+										   Text="No Download Selected"
+										   FontWeight="Bold"
+										   Margin="0,0,0,4"/>
+
+								<TextBlock x:Name="DownloadErrorText"
+										   Text="Select a download to view its status and details!"
+										   TextWrapping="Wrap"
+										   Foreground="#404040"/>
+							</StackPanel>
+						</Border>
+
+						<!-- Remove selected -->
+						<!-- Download controls -->
+						<Grid Grid.Row="3"
+							  Margin="2,7,0,0">
+
+							<StackPanel Orientation="Horizontal">
+
+								<Button Content="Start Selected"
+										Style="{StaticResource ClassicButton}"
+										Margin="0,0,5,0"
+										Padding="6,3"
+										Click="StartSelectedButton_Click"/>
+
+								<Button Content="Stop Selected"
+										Style="{StaticResource ClassicButton}"
+										Margin="0,0,5,0"
+										Padding="6,3"
+										Click="StopSelectedButton_Click"/>
+
+								<Button Content="Remove Selected"
+										Style="{StaticResource ClassicButton}"
+										Margin="0,0,5,0"
+										Padding="6,3"
+										Click="RemoveSelectedButton_Click"/>
+
+								<Button Content="Clear"
+										Style="{StaticResource ClassicButton}"
+										Padding="6,3"
+										Click="ClearCompletedButton_Click"/>
+
+							</StackPanel>
 						</Grid>
-					</Border>
 
-					<Border Grid.Row="1"
-                            Background="White"
-                            BorderBrush="#808080"
-                            BorderThickness="1,0,1,1">
+					</Grid>
+				</GroupBox>
 
-						<Grid>
+				<!-- Separate download controls section 
+				<Border Grid.Row="1"
+                        Background="#C0C0C0"
+                        BorderBrush="#808080"
+                        BorderThickness="0,1,0,0"
+                        Padding="7,6"
+                        Margin="0,6,0,0">
 
-							<ListView x:Name="DownloadQueueListView"
-                                      Background="White"
-                                      BorderThickness="0"
-                                      ItemsSource="{Binding Downloads}"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                      SelectionMode="Single"
-                                      SelectionChanged="DownloadQueueListView_SelectionChanged">
+					<StackPanel Orientation="Horizontal">
 
-								<ListView.ItemContainerStyle>
-									<Style TargetType="ListViewItem">
-										<Setter Property="Padding" Value="3"/>
-										<Setter Property="BorderThickness" Value="0"/>
-										<Setter Property="HorizontalContentAlignment"
-                                                Value="Stretch"/>
-									</Style>
-								</ListView.ItemContainerStyle>
+						<Button Content="Start Selected"
+								Style="{StaticResource ClassicButton}"
+								Margin="0,0,5,0"
+								Click="StartSelectedButton_Click"/>
 
-								<ListView.ItemTemplate>
+						<Button Content="Stop Selected"
+								Style="{StaticResource ClassicButton}"
+								Margin="0,0,5,0"
+								Click="StopSelectedButton_Click"/>
 
-									<DataTemplate>
-										<Grid Margin="2,4">
-											<Grid.ColumnDefinitions>
-												<ColumnDefinition Width="*"/>
-												<ColumnDefinition Width="75"/>
-												<ColumnDefinition Width="100"/>
-												<ColumnDefinition Width="110"/>
-											</Grid.ColumnDefinitions>
+						<Button Content="Clear"
+                                Style="{StaticResource ClassicButton}"
+								Click="ClearCompletedButton_Click"/>
 
-											<Grid.RowDefinitions>
-												<RowDefinition Height="Auto"/>
-												<RowDefinition Height="Auto"/>
-											</Grid.RowDefinitions>
+					</StackPanel>
+				</Border> -->
 
-											<!-- File name -->
-											<TextBlock Text="{Binding Title}"
-                                                       VerticalAlignment="Center"
-                                                       TextTrimming="CharacterEllipsis"/>
-
-											<!-- Format -->
-											<TextBlock Grid.Column="1"
-                                                       Text="{Binding Format}"
-                                                       VerticalAlignment="Center"/>
-
-											<!-- Status -->
-											<TextBlock Grid.Column="2"
-                                                       Text="{Binding Status}"
-                                                       VerticalAlignment="Center"/>
-
-											<!-- Size -->
-											<TextBlock Grid.Column="3"
-                                                       Text="{Binding Size}"
-                                                       VerticalAlignment="Center"/>
-
-											<!-- Progress bar -->
-											<ProgressBar Grid.Row="1"
-                                                         Grid.Column="0"
-                                                         Grid.ColumnSpan="3"
-                                                         Height="9"
-                                                         Margin="0,5,10,0"
-                                                         Minimum="0"
-                                                         Maximum="100"
-                                                         Value="{Binding Progress}"/>
-
-											<!-- Download speed -->
-											<TextBlock Grid.Row="1"
-                                                       Grid.Column="3"
-                                                       Text="{Binding Speed}"
-                                                       VerticalAlignment="Center"
-                                                       Margin="0,3,0,0"
-                                                       FontSize="11"/>
-										</Grid>
-									</DataTemplate>
-
-								</ListView.ItemTemplate>
-
-							</ListView>
-
-							<TextBlock x:Name="EmptyQueueText"
-                                       Text="No downloads in queue."
-                                       Foreground="#555555"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       IsHitTestVisible="False"/>
-
-						</Grid>
-					</Border>
-
-					<!-- Download error details -->
-					<Border Grid.Row="2"
-                            Background="#FFFFE1"
-                            BorderBrush="#808080"
-                            BorderThickness="1"
-                            Padding="6"
-                            Margin="2,6,2,0">
-
-						<StackPanel>
-							<TextBlock Text="Download error details"
-                                       FontWeight="Bold"
-                                       Margin="0,0,0,4"/>
-
-							<TextBlock x:Name="DownloadErrorText"
-                                       Text="Select a failed download to view its error."
-                                       TextWrapping="Wrap"
-                                       Foreground="#404040"/>
-						</StackPanel>
-					</Border>
-
-					<!-- Queue buttons -->
-					<Border Grid.Row="3"
-                            Background="#C0C0C0"
-                            BorderBrush="#808080"
-                            BorderThickness="0,1,0,0"
-                            Padding="7,6"
-                            Margin="0,5,0,0">
-
-						<StackPanel Orientation="Horizontal">
-
-							<Button Content="Start"
-                                    Style="{StaticResource ClassicButton}"
-                                    Margin="0,0,5,0"
-                                    Click="StartDownloadsButton_Click"/>
-
-							<Button Content="Stop"
-                                    Style="{StaticResource ClassicButton}"
-                                    Margin="0,0,5,0"
-                                    Click="StopDownloadsButton_Click"/>
-
-							<Button Content="Remove selected"
-                                    Style="{StaticResource ClassicButton}"
-                                    Margin="0,0,5,0"
-                                    Click="RemoveSelectedButton_Click"/>
-
-							<Button Content="Clear"
-                                    Style="{StaticResource ClassicButton}"
-                                    Click="ClearCompletedButton_Click"/>
-
-						</StackPanel>
-					</Border>
-
-				</Grid>
-			</GroupBox>
+			</Grid>
 
 			<!-- Download settings -->
 			<GroupBox Grid.Row="1"

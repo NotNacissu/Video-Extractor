@@ -16,7 +16,8 @@ namespace VideoExtractor.Services
         public bool TryAddDownload(
         string url,
         string title,
-        DownloadSettings settings)
+        DownloadSettings settings,
+        string size)
         {
             if (string.IsNullOrWhiteSpace(url))
                 return false;
@@ -63,7 +64,7 @@ namespace VideoExtractor.Services
                 Title = title,
                 Status = "Queued",
                 Progress = 0,
-                Size = "Unknown",
+                Size = size,
                 Quality = settings.Quality,
                 Format = settings.Format,
                 OutputDirectory = normalizedDirectory

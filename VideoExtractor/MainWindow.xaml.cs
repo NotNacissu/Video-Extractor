@@ -16,6 +16,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.IO;
 
 
 namespace VideoExtractor
@@ -34,12 +35,15 @@ namespace VideoExtractor
         private bool _isDownloading;
 
 
+        private CancellationTokenSource? _selectedDownloadCancellation;
+        private DownloadItem? _selectedActiveDownload;
+
+
         public MainWindow()
         {
 
             InitializeComponent();
-
-
+            LoadSaveLocation();
 
             SaveLocationTextBox.Text = _downloadSettings.OutputDirectory;
             DataContext = _downloadManager;
@@ -48,6 +52,7 @@ namespace VideoExtractor
 
             UpdateQueueDisplay();
 
+            Closed += (sender, e) => SaveSaveLocation();
 
         }
 
@@ -177,11 +182,16 @@ namespace VideoExtractor
 
             UpdateDownloadSettings();
 
+            string size = _inspectedVideo.FileSizeBytes.HasValue
+            ? $"{(_inspectedVideo.IsApproximateSize ? "~" : "")}{FormatBytes(_inspectedVideo.FileSizeBytes.Value)}"
+            : "Unknown";
+
             bool added = _downloadManager.TryAddDownload(
-            _inspectedVideo.Url,
-            _inspectedVideo.Title,
-            _downloadSettings
-              );
+                _inspectedVideo.Url,
+                _inspectedVideo.Title,
+                _downloadSettings,
+                size
+            );
         }
 
 
@@ -294,6 +304,7 @@ namespace VideoExtractor
         //shows progress on your download
 
 
+
         private void UpdateDownloadProgress(
             DownloadItem download,
             string line)
@@ -308,7 +319,7 @@ namespace VideoExtractor
             string[] parts = line.Substring("PROGRESS:".Length)
                 .Split('|');
 
-            if (parts.Length < 4)
+            if (parts.Length < 5)
                 return;
 
             // Percentage
@@ -325,34 +336,55 @@ namespace VideoExtractor
 
             // Downloaded bytes
             bool hasDownloadedBytes = long.TryParse(
-                parts[1],
+                parts[1].Trim(),
                 NumberStyles.Integer,
                 CultureInfo.InvariantCulture,
                 out long downloadedBytes
             );
 
-            // Estimated total bytes
-            bool hasTotalBytes = long.TryParse(
-                parts[2],
+            // Exact total bytes
+            bool hasExactTotal = long.TryParse(
+                parts[2].Trim(),
                 NumberStyles.Integer,
                 CultureInfo.InvariantCulture,
                 out long totalBytes
             );
 
+            // Estimated total bytes
+            bool hasEstimatedTotal = long.TryParse(
+                parts[3].Trim(),
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out long estimatedBytes
+            );
+
             if (hasDownloadedBytes)
             {
-                download.Size = hasTotalBytes && totalBytes > 0
-                    ? $"{FormatBytes(downloadedBytes)} / {FormatBytes(totalBytes)}"
-                    : $"{FormatBytes(downloadedBytes)} downloaded";
+                if (hasExactTotal && totalBytes > 0)
+                {
+                    download.Size =
+                        $"{FormatBytes(downloadedBytes)} / {FormatBytes(totalBytes)}";
+                }
+                else if (hasEstimatedTotal && estimatedBytes > 0)
+                {
+                    download.Size =
+                        $"{FormatBytes(downloadedBytes)} / ~{FormatBytes(estimatedBytes)}";
+                }
+                else
+                {
+                    download.Size =
+                        $"{FormatBytes(downloadedBytes)} downloaded";
+                }
             }
 
             // Download speed
-            download.Speed = string.IsNullOrWhiteSpace(parts[3])
+            download.Speed = string.IsNullOrWhiteSpace(parts[4])
                 ? "Unknown"
-                : parts[3].Trim();
+                : parts[4].Trim();
 
             download.Status = "Downloading";
         }
+
         //formats the file size into correct data
         private static string FormatBytes(long bytes)
         {
@@ -465,29 +497,49 @@ namespace VideoExtractor
         }
 
         // displays error
+
+        // Displays the selected download's status and details
         private void DownloadQueueListView_SelectionChanged(
-        object sender,
-        SelectionChangedEventArgs e)
+            object sender,
+            SelectionChangedEventArgs e)
         {
             if (DownloadQueueListView.SelectedItem is DownloadItem download)
             {
-                if (download.Status == "Failed" &&
-                    !string.IsNullOrWhiteSpace(download.ErrorMessage))
+                DownloadDetailsTitle.Text = download.Title;
+
+                DownloadErrorText.Text = download.Status switch
                 {
-                    DownloadErrorText.Text = download.ErrorMessage;
-                }
-                else
-                {
-                    DownloadErrorText.Text =
-                        "No error details available for this download.";
-                }
+                    "Queued" =>
+                        "Waiting to be downloaded.",
+
+                    "Starting" =>
+                        "Preparing your download...",
+
+                    "Downloading" =>
+                        "Your video is currently downloading.",
+
+                    "Completed" =>
+                        "Download completed successfully!",
+
+                    "Cancelled" =>
+                        "Download cancelled. Press Start to try again!",
+
+                    "Failed" =>
+                        download.ErrorMessage ?? "The download couldn't be completed.",
+
+                    _ =>
+                        $"Status: {download.Status}"
+                };
             }
             else
             {
+                DownloadDetailsTitle.Text = "No Download Selected";
+
                 DownloadErrorText.Text =
-                    "Select a failed download to view its error.";
+                    "Select a download to view its status and details!";
             }
         }
+
 
         private string GetFriendlyErrorMessage(string error)
         {
@@ -563,5 +615,155 @@ namespace VideoExtractor
             aboutWindow.ShowDialog();
         }
 
+
+
+        // code to make url text greyed out
+
+        private void UrlTextBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (UrlTextBox.Text == "Paste video URL here...")
+            {
+                UrlTextBox.Text = "";
+                UrlTextBox.Foreground = Brushes.Black;
+            }
+        }
+
+        private void UrlTextBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(UrlTextBox.Text))
+            {
+                UrlTextBox.Text = "Paste video URL here...";
+                UrlTextBox.Foreground = Brushes.Gray;
+            }
+        }
+
+
+
+        //starts only the selected download
+
+        private async void StartSelectedButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (DownloadQueueListView.SelectedItem is not DownloadItem download)
+            {
+                MessageBox.Show(
+                    "Please select a download to start.",
+                    "VideoExtractor",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information
+                );
+
+                return;
+            }
+
+            if (_isDownloading || _selectedActiveDownload != null)
+            {
+                MessageBox.Show(
+                    "Another download is already in progress.",
+                    "VideoExtractor",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information
+                );
+
+                return;
+            }
+
+            if (download.Status == "Completed")
+                return;
+
+            _selectedActiveDownload = download;
+            _selectedDownloadCancellation = new CancellationTokenSource();
+
+            try
+            {
+                var service = new DownloadService();
+
+                download.Status = "Starting...";
+
+                await service.DownloadVideoAsync(
+                    download,
+                    line =>
+                    {
+                        Dispatcher.Invoke(() =>
+                        {
+                            UpdateDownloadProgress(download, line);
+                        });
+                    },
+                    _selectedDownloadCancellation.Token
+                );
+
+                download.Progress = 100;
+                download.Status = "Completed";
+                download.Speed = "Completed";
+            }
+            catch (OperationCanceledException)
+            {
+                download.Status = "Cancelled";
+                download.Speed = "Unknown";
+            }
+            catch (Exception ex)
+            {
+                download.Status = "Failed";
+                download.TechnicalError = ex.Message;
+                download.ErrorMessage = GetFriendlyErrorMessage(ex.Message);
+            }
+            finally
+            {
+                _selectedDownloadCancellation?.Dispose();
+                _selectedDownloadCancellation = null;
+                _selectedActiveDownload = null;
+            }
+        }
+
+
+        //stops only the selected download
+        private void StopSelectedButton_Click(
+        object sender,
+        RoutedEventArgs e)
+        {
+            if (DownloadQueueListView.SelectedItem is not DownloadItem download)
+                return;
+
+            if (_selectedActiveDownload == download)
+            {
+                _selectedDownloadCancellation?.Cancel();
+            }
+        }
+
+        // save location for where it should be saved
+        private readonly string _saveLocationFile = System.IO.Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "VideoExtractor",
+        "save-location.txt"
+);
+
+        private void LoadSaveLocation()
+        {
+            if (File.Exists(_saveLocationFile))
+            {
+                string savedLocation = File.ReadAllText(_saveLocationFile);
+
+                if (Directory.Exists(savedLocation))
+                {
+                    _downloadSettings.OutputDirectory = savedLocation;
+                }
+            }
+        }
+
+        //save location
+        private void SaveSaveLocation()
+        {
+            _downloadSettings.OutputDirectory = SaveLocationTextBox.Text;
+
+            Directory.CreateDirectory(
+                System.IO.Path.GetDirectoryName(_saveLocationFile)!
+            );
+
+            File.WriteAllText(
+                _saveLocationFile,
+                _downloadSettings.OutputDirectory
+            );
+        }
     }
 }
