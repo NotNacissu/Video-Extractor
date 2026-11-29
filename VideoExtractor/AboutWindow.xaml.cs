@@ -16,14 +16,5 @@ namespace VideoExtractor
             Close();
         }
 
-        private void TitleBar_MouseLeftButtonDown(
-            object sender,
-            MouseButtonEventArgs e)
-        {
-            if (e.ButtonState == MouseButtonState.Pressed)
-            {
-                DragMove();
-            }
-        }
     }
 }

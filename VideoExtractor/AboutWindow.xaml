@@ -4,7 +4,7 @@
         Title="About VideoExtractor"
         Height="510"
         Width="420"
-        WindowStyle="None"
+        WindowStyle="SingleBorderWindow"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
         Background="#C0C0C0"
@@ -14,36 +14,12 @@
 
 	<Grid>
 		<Grid.RowDefinitions>
-			<RowDefinition Height="30"/>
 			<RowDefinition Height="*"/>
 		</Grid.RowDefinitions>
 
-		<!-- Windows 98 title bar -->
-		<Border Grid.Row="0"
-                Background="#000080"
-                MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-
-			<Grid Margin="4,2">
-				<TextBlock Text="About VideoExtractor"
-                           Foreground="White"
-                           FontWeight="Bold"
-                           VerticalAlignment="Center"/>
-
-				<Button Content="×"
-                        Width="22"
-                        Height="22"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Background="#C0C0C0"
-                        Foreground="Black"
-                        FontWeight="Bold"
-                        BorderBrush="#FFFFFF"
-                        Click="CloseButton_Click"/>
-			</Grid>
-		</Border>
 
 		<!-- Main content -->
-		<Grid Grid.Row="1" Margin="18">
+		<Grid Grid.Row="0" Margin="18">
 			<Grid.RowDefinitions>
 				<RowDefinition Height="Auto"/>
 				<RowDefinition Height="Auto"/>
@@ -86,7 +62,7 @@
 							
                             <Ellipse>
                                 <Ellipse.Fill>
-									<ImageBrush ImageSource="/Assets/Profile.jpg"
+									<ImageBrush ImageSource="C:\Users\nacis\source\repos\VideoExtractor\VideoExtractor\assets\profile.jpg"
                                                 Stretch="UniformToFill"/>
                                 </Ellipse.Fill>
                             </Ellipse>
@@ -101,7 +77,7 @@
                         HorizontalAlignment="Center"
                         Margin="0,0,0,8">
 
-				<TextBlock Text="VideoExtractor"
+				<TextBlock Text="Jeemer Video Extractor"
                            FontSize="24"
                            FontWeight="Bold"
                            Foreground="Black"
@@ -135,7 +111,7 @@
                            Foreground="Black"
                            HorizontalAlignment="Center"/>
 
-				<TextBlock Text="Jeemer"
+				<TextBlock Text="Jeemer :3 :3 :3 :3"
                            FontSize="13"
                            Foreground="Black"
                            HorizontalAlignment="Center"
