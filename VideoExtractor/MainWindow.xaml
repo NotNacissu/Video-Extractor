@@ -462,6 +462,40 @@
 
 				<StackPanel>
 
+
+					<TextBlock Text="Video information"
+		   FontWeight="Bold"
+		   Margin="0,0,0,8"/>
+
+					<Image x:Name="VideoThumbnail"
+                           Height="110"
+                           Stretch="UniformToFill"
+                           Margin="0,0,0,8"/>
+
+					<TextBlock x:Name="VideoTitle"
+                               Text="No video inspected yet."
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,8"/>
+
+					<TextBlock Text="Duration"
+                               Style="{StaticResource ClassicLabel}"/>
+
+					<TextBlock x:Name="VideoDuration"
+                               Text="--:--"
+                               Foreground="#555555"
+                               Margin="0,2,0,8"/>
+
+					<TextBlock Text="Website"
+                               Style="{StaticResource ClassicLabel}"/>
+
+					<TextBlock x:Name="VideoExtractor"
+                               Text="--"
+                               Foreground="#555555"
+                               Margin="0,2,0,0"/>
+
+					<Separator Margin="0,15,0,10"/>
+
 					<TextBlock Text="Video quality"
                                Style="{StaticResource ClassicLabel}"
                                Margin="0,0,0,5"/>
@@ -520,38 +554,7 @@
                             FontWeight="Bold"
                             Click="AddToQueueButton_Click"/>
 
-					<Separator Margin="0,15,0,10"/>
 
-					<TextBlock Text="Video information"
-                               FontWeight="Bold"
-                               Margin="0,0,0,8"/>
-
-					<Image x:Name="VideoThumbnail"
-                           Height="110"
-                           Stretch="UniformToFill"
-                           Margin="0,0,0,8"/>
-
-					<TextBlock x:Name="VideoTitle"
-                               Text="No video inspected yet."
-                               FontWeight="Bold"
-                               TextWrapping="Wrap"
-                               Margin="0,0,0,8"/>
-
-					<TextBlock Text="Duration"
-                               Style="{StaticResource ClassicLabel}"/>
-
-					<TextBlock x:Name="VideoDuration"
-                               Text="--:--"
-                               Foreground="#555555"
-                               Margin="0,2,0,8"/>
-
-					<TextBlock Text="Website"
-                               Style="{StaticResource ClassicLabel}"/>
-
-					<TextBlock x:Name="VideoExtractor"
-                               Text="--"
-                               Foreground="#555555"
-                               Margin="0,2,0,0"/>
 
 				</StackPanel>
 			</GroupBox>
